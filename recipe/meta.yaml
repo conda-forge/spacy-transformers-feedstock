@@ -7,6 +7,8 @@ package:
 source:
   url: https://files.pythonhosted.org/packages/source/s/spacy-transformers/spacy_transformers-{{ version }}.tar.gz
   sha256: b13750d7655c3954ee17d78acd44420a9e37061d1f18d8de94ea55d7196d9399
+  patches:
+    - patches/0001-Register-msgpack-encoders-and-decoders-for-Transform.patch
 
 build:
   number: 0

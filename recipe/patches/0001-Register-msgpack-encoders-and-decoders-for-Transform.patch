@@ -1,0 +1,38 @@
+From 8cceef17eafc11443a0baaf144004f209cf37b1d Mon Sep 17 00:00:00 2001
+From: NikolasKapr <nikolas.kapraloss@gmail.com>
+Date: Sun, 13 Dec 2026 12:34:09 +0200
+Subject: [PATCH] Register msgpack encoders and decoders for TransformerData
+
+---
+ spacy_transformers/data_classes.py | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/spacy_transformers/data_classes.py b/spacy_transformers/data_classes.py
+index dce8bc9..7638289 100644
+--- a/spacy_transformers/data_classes.py
++++ b/spacy_transformers/data_classes.py
+@@ -227,20 +227,22 @@ class TransformerData:
+         return self
+ 
+ 
+-@srsly.msgpack_encoders("transformerdata")
+ def serialize_transformer_data(obj, chain=None):
+     if isinstance(obj, TransformerData):
+         return {"__transformerdata__": obj.to_dict()}
+     return obj if chain is None else chain(obj)
+ 
+ 
+-@srsly.msgpack_decoders("transformerdata")
+ def deserialize_transformer_data(obj, chain=None):
+     if "__transformerdata__" in obj:
+         return TransformerData.empty().from_dict(obj["__transformerdata__"])
+     return obj if chain is None else chain(obj)
+ 
+ 
++srsly.msgpack_encoders.register("transformerdata", func=serialize_transformer_data)
++srsly.msgpack_decoders.register("transformerdata", func=deserialize_transformer_data)
++
++
+ @dataclass
+ class FullTransformerBatch:
+     """Holds a batch of input and output objects for a transformer model. The
