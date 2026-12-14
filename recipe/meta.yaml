@@ -1,18 +1,18 @@
-{% set version = "1.4.0" %}
+{% set version = "2.0.3" %}
 
 package:
   name: spacy-transformers
   version: {{ version }}
 
 source:
-  url: https://pypi.org/packages/source/s/spacy-transformers/spacy_transformers-{{ version }}.tar.gz
-  sha256: 73831fc941ce11e661d452099053c138a764da49c16d32231bd5d4ea679f55ef
+  url: https://files.pythonhosted.org/packages/source/s/spacy-transformers/spacy_transformers-{{ version }}.tar.gz
+  sha256: b13750d7655c3954ee17d78acd44420a9e37061d1f18d8de94ea55d7196d9399
+  patches:
+    - patches/0001-Register-msgpack-encoders-and-decoders-for-Transform.patch
 
 build:
   number: 0
   script: {{ PYTHON }} -m pip install . -vv --no-build-isolation --no-deps
-  # pytorch on windows not yet in conda-forge
-  skip: true  # [win]
 
 requirements:
   build:
@@ -36,7 +36,7 @@ requirements:
     - spacy-alignments >=0.7.2,<1.0.0
     - sentencepiece
     - srsly >=2.4.0,<3.0.0
-    - transformers >=3.4.0,<4.53.3
+    - transformers >=4.45.0,<6.0.0
 
 test:
   requires:
@@ -46,7 +46,11 @@ test:
     - spacy_transformers
   commands:
     - pip check
-    - python -m pytest -vv --color=yes --tb=native --pyargs spacy_transformers
+    {% set tests_to_skip = "_not_a_real_test" %}
+    # fails as follows, even with a swapfile
+    # RuntimeError: unable to allocate shared memory(shm) for file </torch_695_547243464_2>: No space
+    {% set tests_to_skip = tests_to_skip + " or (test_pipeline_component and test_multiprocessing)" %}   # [linux and py==314]
+    - pytest -vv --color=yes --tb=native --pyargs spacy_transformers -k "not ({{ tests_to_skip }})"
 
 about:
   home: https://spacy.io
